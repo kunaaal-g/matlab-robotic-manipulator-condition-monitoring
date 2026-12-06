@@ -1,137 +1,140 @@
 # MATLAB-Based Virtual Prototype and Condition Monitoring of an Industrial Robotic Manipulator
 
-A MATLAB-based virtual prototype of a four-degree-of-freedom (4-DOF) industrial robotic manipulator with 3D pick-and-place simulation and software-based condition monitoring.
+A MATLAB virtual prototype of a 4-DOF serial robotic manipulator performing a programmed pick-and-place sequence, with software-generated operating signals and threshold-based condition classification.
 
-## Project Overview
+## Project overview
 
-This project develops a virtual industrial robotic manipulator using MATLAB R2016a. The robot executes a predefined pick-and-place sequence while its joint motion and simulated operating conditions are monitored.
+The MATLAB script creates a 3D visualization of a four-joint serial manipulator, executes a predefined joint-space pick-and-place sequence, calculates joint position/velocity/acceleration, generates simplified virtual current/temperature/vibration signals, injects a software fault into Joint 3, displays a monitoring dashboard, and exports the sampled data to CSV.
 
-The system combines forward kinematics, joint-space trajectory generation, 3D animation, virtual sensor models, fault injection, threshold-based condition classification, and CSV data logging.
+This is an educational simulation and proof of concept. It is not a physical robot controller or a validated industrial predictive-maintenance system.
 
-The project demonstrates how software-based virtual prototyping can be used to study robotic motion and basic machine-condition monitoring before implementing a physical system.
+## Implemented features
 
-## Key Features
+- 4-DOF serial manipulator visualization using MATLAB graphics.
+- Programmed joint-space pick-and-place sequence with home return.
+- Geometric forward-kinematics calculations for link and tool-point positions.
+- Numerical joint velocity and acceleration estimates using finite differences.
+- Simplified virtual motor-current, temperature, and vibration signal models.
+- Software fault injection on Joint 3 from simulation time 9 s.
+- Threshold-based NORMAL / WARNING / FAULT status classification.
+- Live plots and CSV data export.
 
-- 4-DOF serial robotic manipulator model.
-- Three-dimensional robot visualization and animation.
-- Forward kinematics for joint and end-effector position calculation.
-- Seven-phase pick-and-place operation.
-- Joint position, velocity, and acceleration analysis.
-- Virtual motor current, temperature, and vibration models.
-- Simulated Joint 3 motor fault injection.
-- NORMAL, WARNING, and FAULT condition classification.
-- Real-time monitoring dashboard.
-- Automatic CSV data logging.
+## Repository layout
 
-## System Specifications
+```text
+.
+├── README.md
+├── LICENSE
+├── .gitignore
+├── src/
+│   └── ROBOT_MONITORING.m
+├── results/
+│   └── robot_monitoring_data.csv
+├── figures/
+├── screenshots/
+└── docs/
+```
 
-| Parameter | Specification |
-|---|---|
-| Robot configuration | Serial manipulator |
+The `figures/`, `screenshots/`, and `docs/` directories are reserved for project diagrams, genuine simulation screenshots, and the project report respectively. Add these only when the corresponding files are available.
+
+## Requirements
+
+- MATLAB R2016a or later is the intended environment.
+- The supplied script uses core MATLAB language and graphics functions.
+- No physical sensors, motors, robot hardware, or external data-acquisition device are required to run the virtual demonstration.
+
+## Run the simulation
+
+1. Clone or download this repository.
+2. Open MATLAB.
+3. Set the current folder to the repository root.
+4. Open `src/ROBOT_MONITORING.m`.
+5. Run the script.
+6. Observe the robot animation and monitoring dashboard.
+7. The script attempts to write `robot_monitoring_data.csv` to the current working directory. If that fails, it attempts the system temporary directory.
+
+The supplied dataset is included separately under `results/` for inspection. Running the script may generate a new CSV in MATLAB's current working directory; move or copy that output into `results/` if you intend to replace the committed dataset.
+
+## Simulation configuration
+
+| Parameter | Value |
+|---|---:|
 | Degrees of freedom | 4 |
-| Joint type | Revolute |
-| Simulation platform | MATLAB R2016a |
-| Simulation duration | 12 seconds |
-| Sampling interval | 0.04 seconds |
-| Motion type | Pick-and-place |
-| Monitoring parameters | Current, temperature, vibration |
-| Fault injection | Joint 3 |
-| Fault injection time | 9 seconds |
-| Data format | CSV |
+| Link lengths L1–L4 | 0.30, 0.42, 0.32, 0.18 m |
+| Simulation interval | 0 to 12 s |
+| Sampling interval | 0.04 s |
+| Number of samples | 301 |
+| Injected fault | Joint 3 virtual motor fault |
+| Fault activation time | 9 s |
 
-## System Architecture
+## Monitoring logic
 
-The software architecture consists of the following stages:
+The script forms virtual signals using simplified mathematical relationships:
 
-1. Joint-space trajectory generation.
-2. Forward kinematics calculation.
-3. Three-dimensional robot animation.
-4. Joint motion analysis.
-5. Virtual sensor signal generation.
-6. Fault injection.
-7. Threshold-based condition classification.
-8. Dashboard visualization and data logging.
+- Current depends on a baseline term and the absolute joint velocity and acceleration.
+- Temperature is updated using a first-order discrete thermal-like expression.
+- Vibration contains an acceleration-dependent term and a periodic component.
 
-## Condition Monitoring Method
+The script adds offsets to Joint 3 current, temperature, and vibration signals at and after 9 s. The classifier uses these thresholds:
 
-Three virtual operating parameters are monitored:
-
-- **Motor Current:** Represents changes in simulated motor loading.
-- **Motor Temperature:** Represents the simplified thermal response.
-- **Vibration:** Represents acceleration-related and periodic vibration components.
-
-A simulated fault is introduced into Joint 3 at t = 9 seconds by adding offsets to its monitoring signals.
-
-The monitoring logic classifies the condition into three states:
-
-| Condition | Motor Current | Temperature | Vibration |
+| State | Current (A) | Temperature (°C) | Vibration (g) |
 |---|---:|---:|---:|
-| Warning threshold | > 4.0 A | > 60 °C | > 0.30 g |
-| Fault threshold | > 5.0 A | > 75 °C | > 0.60 g |
+| WARNING | > 4.0 | > 60 | > 0.30 |
+| FAULT | > 5.0 | > 75 | > 0.60 |
 
-The system reports NORMAL, WARNING, or FAULT depending on the threshold violations.
+The logic uses an OR condition: exceeding any one threshold is sufficient to raise the corresponding state. Status codes in the CSV are `0 = NORMAL`, `1 = WARNING`, and `2 = FAULT`.
 
-## Software Requirements
+## Dataset
 
-- MATLAB R2016a or a compatible later version.
-- No additional MATLAB toolbox is required by the reported implementation.
-- Spreadsheet software is optional for viewing CSV output.
+`results/robot_monitoring_data.csv` contains 301 samples and 26 columns:
 
-## How to Run
+- Time.
+- Four joint positions.
+- Four joint velocities.
+- Four joint accelerations.
+- Four virtual motor-current values.
+- Four virtual temperature values.
+- Four virtual vibration values.
+- Condition status code.
 
-1. Install MATLAB.
-2. Clone or download this repository.
-3. Navigate to the `src` directory.
-4. Open `ROBOT_MONITORING.m`.
-5. Run the MATLAB script.
-6. Observe the robot animation and condition-monitoring dashboard.
-7. Inspect the generated CSV data file.
+Column names have been added for readability; recorded numeric values are unchanged.
 
-## Expected Outputs
+## Important interpretation and limitations
 
-- 3D robotic manipulator animation.
-- Joint position, velocity, and acceleration plots.
-- Motor current monitoring plots.
-- Temperature monitoring plots.
-- Vibration monitoring plots.
-- Joint 3 fault indication.
-- CSV monitoring dataset.
+- Sensor channels are software-generated, not measured from physical sensors.
+- The injected fault is deterministic and manually programmed.
+- The threshold values are illustrative and are not validated alarm limits.
+- The thermal and vibration equations are simplified models.
+- The implementation does not include a complete rigid-body dynamic model, actuator electrical model, calibrated sensor model, or hardware-in-the-loop validation.
+- Finite-difference derivatives can be sensitive to abrupt changes in the programmed joint trajectory.
+- The project demonstrates virtual prototyping and rule-based condition monitoring; it should not be described as experimentally validated predictive maintenance.
 
-## Important Limitations
+### Dataset/code consistency note
 
-This project is a software-only proof of concept.
+The supplied MATLAB source applies a +45 °C offset to Joint 3 after fault activation, while the supplied CSV's recorded Joint 3 temperature peak is approximately 60.159 °C. These two artifacts therefore do not fully agree on that channel. Verify that the CSV was generated by this exact source version before presenting the temperature result as a reproducible output. The repository preserves both supplied artifacts rather than silently modifying the source or recorded measurements.
 
-- No physical robot or sensors are connected.
-- Motor current, temperature, and vibration are generated using simplified mathematical models.
-- Fault injection is deliberately introduced for demonstration.
-- Monitoring thresholds are illustrative and not safety-certified.
-- The virtual sensor models have not been experimentally validated.
-- The implementation does not include a complete robot dynamics model or physical actuator control.
+## Future work
 
-Therefore, the results should be interpreted as simulation outputs rather than measurements from an industrial robot.
+- Validate the virtual sensor models against measured data.
+- Refine trajectory profiles to reduce abrupt velocity changes.
+- Develop a rigid-body dynamics and actuator model.
+- Evaluate threshold selection using a documented validation procedure.
+- Integrate physical sensors and an embedded monitoring platform.
+- Explore model-based fault diagnosis after collecting representative datasets.
 
-## Future Scope
+## Contributors
 
-- Integration of actual motor current and temperature sensors.
-- Experimental validation of monitoring models.
-- Improved trajectory generation using cubic and trapezoidal profiles.
-- Development of a complete robot dynamic model.
-- Hardware-in-the-loop testing.
-- Integration with an embedded monitoring controller.
-
-## Project Owner
-
-**Kunal Nitin Gadhave**  
-
+- Kunal Nitin Gadhave
+- Shankar Bharat Bhoite
+- Sahil Vijay Kadam
 
 Department of Mechatronics Engineering  
-SVPM's College of Engineering, Malegaon (Bk.), Baramati  
-Academic Year: 2026–2027
+SVPM's College of Engineering, Malegaon (Bk.), Baramati
 
-## Acknowledgement
+## Academic acknowledgement
 
-Developed as a mini-project for the subject Design of Mechatronics System under the guidance of Prof. S. R. Jagtap.
+Mini-project developed under the guidance of Prof. S. R. Jagtap. Confirm the exact subject title and academic-year details before final publication.
 
 ## License
 
-This project is intended for educational and academic purposes. Refer to the repository license for reuse and distribution permissions.
+See [LICENSE](LICENSE). The repository is shared for educational and academic use; confirm contributor and institutional permissions before redistributing third-party material.
