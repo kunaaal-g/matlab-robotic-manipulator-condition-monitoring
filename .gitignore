@@ -1,0 +1,13 @@
+# MATLAB
+*.asv
+*.m~
+*.mat
+*.mex*
+slprj/
+codegen/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
